@@ -41,7 +41,11 @@ static func figure(kind: String) -> Figure:
 
 static func portrait(kind: String) -> Texture2D:
 	_check()
-	if kind == "" or _portraits == null:
+	if kind == "":
+		return null
+	if kind == "knight" and hero_model == "tripo" and ResourceLoader.exists("res://assets/portraits/halvard.png"):
+		return load("res://assets/portraits/halvard.png")
+	if _portraits == null:
 		return null
 	return _portraits.get_portrait(kind)
 

@@ -3,12 +3,13 @@ extends RefCounted
 ## Ser Halvard, last knight of the Order of the White Watch: great helm with brass cross, white surcoat with
 ## red cross pattée over mail, white cape, longsword and kite shield. Built entirely in code.
 
-const CAPE_SHADER := preload("res://shaders/cape.gdshader")
+const CAPE_SHADER := preload("res://scripts/chars/cape_fx.gdshader")   # cape.gdshader + hit flash / tint
 
 
 static func build() -> Figure:
 	var f := Figure.new()
 	f.name = "Halvard"
+	f.kind = "knight"
 	f.skeleton()
 	var J := f.J
 	var K := f.K
@@ -107,6 +108,7 @@ static func build() -> Figure:
 	cape.set_meta("nomerge", true)
 	cg.add_child(cape)
 	f.cape_mat = cm
+	J["cape"] = cg
 	for sx in [-1.0, 1.0]:
 		f.part(J.spine, MeshKit.sphere(0.02, 12, 10), brass, Vector3(sx * 0.1, 0.225, 0.06))
 
