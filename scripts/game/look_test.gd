@@ -86,3 +86,63 @@ func shot_setup(i: int) -> void:
 		2:
 			player.demo_anim = "attack"; player.aim = PI * 0.1
 			rig.distance = 8.0; rig.pitch_deg = 50.0
+
+
+## Scripted demo run (for recording a video: godot --write-movie demo.avi --fixed-fps 30 -- --demo).
+func _enter_tree() -> void:
+	if "--demo" in OS.get_cmdline_user_args():
+		_demo.call_deferred()
+
+
+func _hold(action: String, sec: float, strength := 1.0) -> void:
+	Input.action_press(action, strength)
+	await get_tree().create_timer(sec).timeout
+	Input.action_release(action)
+
+
+func _wait(sec: float) -> void:
+	await get_tree().create_timer(sec).timeout
+
+
+func _demo() -> void:
+	Controls.using_pad = true
+	await _wait(0.1)
+	player.position = Vector3(-2.5, 0.05, -1.0)
+	player.aim = PI / 2
+	rig.focus = player.position
+	await _wait(1.2)
+	# walk towards the burning cart
+	Input.action_press("move_right"); Input.action_press("move_down", 0.25)
+	await _wait(1.8)
+	Input.action_release("move_right"); Input.action_release("move_down")
+	await _wait(0.3)
+	# three-hit combo towards the cart
+	Input.action_press("aim_right")
+	for i in 3:
+		await _hold("attack", 0.08)
+		await _wait(0.16)
+	await _wait(0.5)
+	# hit, hold to charge, release for the spin attack
+	Input.action_press("attack")
+	await _wait(1.1)
+	Input.action_release("attack")
+	await _wait(0.8)
+	Input.action_release("aim_right")
+	# raise the shield and back off
+	Input.action_press("aim_down")
+	Input.action_press("block")
+	await _wait(0.5)
+	Input.action_press("move_left", 0.8)
+	await _wait(1.4)
+	Input.action_release("move_left")
+	await _wait(0.5)
+	Input.action_release("block"); Input.action_release("aim_down")
+	# walk up to the burning gate, then turn to the camera
+	Input.action_press("move_up"); Input.action_press("move_left", 0.3)
+	await _wait(1.6)
+	Input.action_release("move_up"); Input.action_release("move_left")
+	await _wait(0.4)
+	Input.action_press("aim_down")
+	await _wait(1.6)
+	Input.action_release("aim_down")
+	get_tree().quit()
