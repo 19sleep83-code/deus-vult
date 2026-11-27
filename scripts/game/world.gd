@@ -6,6 +6,7 @@ signal tag_cleared(tag: String)
 signal enemy_killed(enemy: Enemy)
 
 const HUD_SCENE := "res://scenes/ui/hud.tscn"
+static var force_stub_hud := false   # automated tests: dialogs continue by themselves
 
 var level: Node3D
 var player: Player
@@ -26,7 +27,7 @@ var _pan_saved := false
 func _ready() -> void:
 	Controls.ensure_actions()
 	_environment()
-	if ResourceLoader.exists(HUD_SCENE):
+	if ResourceLoader.exists(HUD_SCENE) and not force_stub_hud:
 		hud = load(HUD_SCENE).instantiate()
 	else:
 		hud = HudStub.new()

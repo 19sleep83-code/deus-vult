@@ -71,6 +71,7 @@ func _start_world() -> void:
 	world.name = "World"
 	add_child(world)
 	_apply_settings()
+	_make_pause_menu()
 	world.load_level(String(GameState.s.get("map", "prologue")), String(GameState.s.get("spawn", "start")))
 
 
@@ -81,35 +82,36 @@ func back_to_title() -> void:
 		call_deferred("start_new", GameState.slot)
 
 
-func _unhandled_input(e: InputEvent) -> void:
-	if world == null or not e.is_action_pressed("pause"):
+func _process(_dt: float) -> void:
+	# no pause menu during cutscenes and dialogs
+	if is_instance_valid(pause_menu) and is_instance_valid(world):
+		pause_menu.auto_toggle = not (world.cutscene or world.dialog_open)
+
+
+func _make_pause_menu() -> void:
+	if not ResourceLoader.exists(PAUSE_SCENE):
 		return
-	if world.cutscene or world.dialog_open:
-		return
-	if pause_menu == null and ResourceLoader.exists(PAUSE_SCENE):
-		pause_menu = load(PAUSE_SCENE).instantiate()
-		pause_menu.process_mode = Node.PROCESS_MODE_ALWAYS
-		add_child(pause_menu)
-		world.menu_open = true
-		if pause_menu.has_signal("closed"):
-			pause_menu.closed.connect(func():
-				if is_instance_valid(world):
-					world.menu_open = false
-				pause_menu = null)
-		if pause_menu.has_signal("to_title"):
-			pause_menu.to_title.connect(func():
-				SaveSystem.save()
-				back_to_title())
-		get_viewport().set_input_as_handled()
+	pause_menu = load(PAUSE_SCENE).instantiate()
+	add_child(pause_menu)
+	if pause_menu.has_method("set_location"):
+		pause_menu.set_location("%s · Prolog" % String(GameState.s.get("place", "")))
+	pause_menu.quit_to_title.connect(func():
+		SaveSystem.save()
+		back_to_title())
 
 
 func _apply_settings() -> void:
-	var q := "high"
+	if world == null:
+		return
+	var q := 2
 	if ResourceLoader.exists("res://scripts/ui/settings.gd"):
-		var S: Script = load("res://scripts/ui/settings.gd")
-		if "quality" in S:
-			q = String(S.quality)
-		if S.has_signal("changed") or S.has_method("connect_changed"):
-			pass
-	if world:
-		world.apply_quality(q.to_lower())
+		Settings.ensure_loaded()
+		q = int(Settings.get_value("quality"))
+		if not Settings.changed.is_connected(_on_setting):
+			Settings.changed.connect(_on_setting)
+	world.apply_quality(["low", "medium", "high", "ultra"][clampi(q, 0, 3)])
+
+
+func _on_setting(key: String) -> void:
+	if key == "quality":
+		_apply_settings()

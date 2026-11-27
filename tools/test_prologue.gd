@@ -10,6 +10,7 @@ func _init() -> void:
 	shots = DisplayServer.get_name() != "headless"
 	TranslationServer.set_locale("de")
 	HudStub.auto = true
+	World.force_stub_hud = true
 	for s in SaveSystem.SLOTS:
 		SaveSystem.delete(s + 1)
 	main = load("res://scenes/main.tscn").instantiate()
