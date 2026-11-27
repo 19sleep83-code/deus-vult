@@ -14,8 +14,14 @@ func _ready() -> void:
 	add_to_group("main")
 	Controls.ensure_actions()
 	TranslationServer.set_locale("de")
-	if "--newgame" in OS.get_cmdline_user_args() or not ResourceLoader.exists(TITLE_SCENE):
+	if "--newgame" in OS.get_cmdline_user_args():
 		start_new(1)
+	elif not ResourceLoader.exists(TITLE_SCENE):
+		# no title screen yet: continue the running save, otherwise start a new game
+		if SaveSystem.load_slot(1) and not GameState.flag("prologue_done"):
+			_start_world()
+		else:
+			start_new(1)
 	else:
 		show_title()
 
