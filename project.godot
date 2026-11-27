@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Deus vult"
 config/description="Top-down Action-Adventure um Ser Halvard, den letzten Ritter der Weißen Wacht."
-run/main_scene="res://scenes/look_test.tscn"
+run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 
 [autoload]
@@ -35,3 +35,8 @@ textures/default_filters/anisotropic_filtering_level=3
 anti_aliasing/quality/msaa_3d=2
 environment/defaults/default_clear_color=Color(0.03, 0.03, 0.05, 1)
 anti_aliasing/quality/screen_space_aa=1
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://i18n/game.de.translation", "res://i18n/game.en.translation")
+locale/fallback="de"

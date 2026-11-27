@@ -10,6 +10,8 @@ extends Node3D
 
 var cam: Camera3D
 var focus := Vector3.ZERO
+var _shake_amp := 0.0
+var _shake_t := 0.0
 
 
 func _ready() -> void:
@@ -36,6 +38,22 @@ func _process(dt: float) -> void:
 	if target:
 		focus = focus.lerp(target.global_position, 1.0 - exp(-follow * dt))
 	_place()
+	if _shake_t > 0.0:
+		_shake_t -= dt
+		cam.global_position += Vector3(randf() - 0.5, 0, randf() - 0.5) * _shake_amp
+	else:
+		_shake_amp = 0.0
+
+
+func shake(amount: float, sec: float) -> void:
+	_shake_amp = maxf(_shake_amp, amount)
+	_shake_t = maxf(_shake_t, sec)
+
+
+func set_dof(on: bool) -> void:
+	var at := cam.attributes as CameraAttributesPractical
+	at.dof_blur_far_enabled = on
+	at.dof_blur_near_enabled = on
 
 
 func _place() -> void:

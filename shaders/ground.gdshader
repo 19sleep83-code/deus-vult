@@ -8,6 +8,8 @@ uniform float tile = 0.42;
 uniform float normal_strength = 1.3;
 uniform vec4 dirt_color : source_color = vec4(0.16, 0.13, 0.1, 1.0);
 uniform vec4 ash_color : source_color = vec4(0.32, 0.31, 0.3, 1.0);
+uniform float scorch = 0.0;
+uniform vec4 tint : source_color = vec4(1.0);
 
 varying vec3 wpos;
 
@@ -33,7 +35,15 @@ void fragment() {
 	// damp spots (darker, shinier)
 	float wet = smoothstep(0.66, 0.8, m1 * 0.6 + m3 * 0.5);
 	alb *= 1.0 - wet * 0.35;
-	ALBEDO = alb;
+	// burnt ground: black char with grey ash and glowing embers in the joints
+	if (scorch > 0.0) {
+		float s = smoothstep(0.2, 0.7, m2 * 0.7 + m3 * 0.6) * scorch;
+		alb = mix(alb, vec3(0.05, 0.045, 0.04), s * 0.85);
+		alb = mix(alb, vec3(0.35, 0.34, 0.33), smoothstep(0.7, 0.9, m3) * scorch * 0.6);
+		EMISSION = vec3(1.0, 0.35, 0.08) * joint * smoothstep(0.55, 0.75, m2) * scorch * 1.6;
+		wet = 0.0;
+	}
+	ALBEDO = alb * tint.rgb;
 	ROUGHNESS = mix(0.88, 0.25, wet) + ash * 0.1;
 	NORMAL_MAP = texture(normal_tex, uv).rgb;
 	NORMAL_MAP_DEPTH = normal_strength * (1.0 - wet * 0.6) * (1.0 - ash * 0.5);
